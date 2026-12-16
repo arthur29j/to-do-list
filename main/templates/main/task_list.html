@@ -1,0 +1,100 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% comment %} <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> {% endcomment %}
+    <link rel="stylesheet" href="{% static 'main/css/style.css' %}">
+
+    <title>To-Do List</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=BBH+Bartle&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Rubik+Glitch&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap');   
+        
+        .bbh-bartle-regular {
+            font-family: "BBH Bartle", sans-serif;
+            font-weight: 400;
+            font-style: normal;
+        }
+        .rubik-glitch-regular {
+            font-family: "Rubik Glitch", system-ui;
+            font-weight: 400;
+            font-style: normal;
+        }
+        {% comment %} 
+        .comfortaa-font {
+            font-family: "Comfortaa", sans-serif;
+            font-optical-sizing: auto;
+            font-weight: 700;
+            font-style: normal;
+        } 
+        {% endcomment %}
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="h-title">
+            <h1 class="bbh-bartle-regular">TO-DO LIST</h1>
+            <h2 class="rubik-glitch-regular">epilepsy warning</h2>
+        </div>
+
+        <div class="create-task">
+            <form method="POST" class="task-form" id="add-task-form" onsubmit="addTask(event)">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input type="text" name="task_title" id="task-title-input" placeholder="Яка таска, сір?">
+                    <button type="submit">+</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="all-tasks">
+            <ul>
+                {% for task in tasks %}
+                    <li id="task-{{ task.id }}">
+                        <div class="view-mode">
+                            <div class="task-info">
+                                <button type="button" class="standard-all-tasks-btn" onclick="completeTask('{{ task.id }}')">
+                                    <span class="circle-btn {% if task.completed %}circle-btn-completed{% endif %}"></span>
+                                </button>
+                                <div class="task-text {% if task.completed %}completed{% endif %}">
+                                    {{ task.title }}
+                                </div>
+                            </div>
+                            
+                            <div class="task-control-elements">
+                                <button type="button" class="standard-all-tasks-btn control-btn" onclick="toggleEdit('{{ task.id }}')">[Редагувати]</button>
+                                <button type="button" class="standard-all-tasks-btn control-btn" onclick="deleteTask('{{ task.id }}')">[Видалити]</button>
+                            </div>
+                            <div class="just-line"></div>
+                        </div>
+
+                        <div class="edit-mode">
+                            <form class="edit-form" id="form-{{ task.id }}" onsubmit="editTask(event, '{{ task.id }}')">
+                                {% csrf_token %}
+                                <div class="task-info">
+                                    <input type="text" name="title" class="edit-input" value="{{ task.title }}">
+                                </div>
+                                <div class="task-control-elements">
+                                    <button type="submit" class="standard-all-tasks-btn control-btn" class="save-btn">[Готово]</button>
+                                    <button type="button" class="standard-all-tasks-btn control-btn" onclick="toggleEdit('{{ task.id }}')">[Відміна]</button>
+                                </div>
+                                <div class="just-line"></div>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>            
+    </div>
+    
+    
+    <script src="{% static 'main/js/script.js' %}"></script>
+</body>
+</html>
+
